@@ -1,0 +1,28 @@
+# Local overrides, auto-merged by `docker compose` on top of the upstream
+# docker-compose.yml (vendored verbatim from the langfuse repo so it stays
+# trivially updatable).
+#
+# Why this exists: upstream publishes MinIO on host 9090, Postgres on 5432,
+# and Redis on 6379 -- all three are already occupied on this machine. None of
+# them need a host binding for the demo: langfuse-web and langfuse-worker reach
+# each service by name over the compose network. The bindings are a debugging
+# convenience, so they're remapped into a free range rather than dropped.
+#
+# The `!override` tag is required. Compose merges `ports` sequences by
+# APPENDING, so a plain mapping here would leave the conflicting upstream
+# bindings in place alongside the new ones.
+services:
+  minio:
+    ports: !override
+      - 127.0.0.1:9190:9000 # S3 API
+      - 127.0.0.1:9191:9001 # MinIO console
+
+  postgres:
+    # Not 55432: the sibling gth2 project's postgres container already publishes
+    # that one (as well as 5432).
+    ports: !override
+      - 127.0.0.1:15432:5432
+
+  redis:
+    ports: !override
+      - 127.0.0.1:56379:6379

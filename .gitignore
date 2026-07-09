@@ -1,0 +1,6 @@
+.env
+.secrets.tmp
+.venv/
+__pycache__/
+*.pyc
+uv.lock
